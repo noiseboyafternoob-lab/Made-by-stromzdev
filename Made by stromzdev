@@ -1,0 +1,59 @@
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+local root = character:WaitForChild("HumanoidRootPart")
+
+-- SETTINGS
+local flying = false
+local flySpeed = 50
+local jumpPower = 100
+
+-- FLY FUNCTION
+local bodyVelocity
+local bodyGyro
+
+local function startFly()
+	if flying then return end
+	flying = true
+	
+	bodyVelocity = Instance.new("BodyVelocity")
+	bodyVelocity.Velocity = Vector3.new(0,0,0)
+	bodyVelocity.MaxForce = Vector3.new(1,1,1) * 100000
+	bodyVelocity.Parent = root
+	
+	bodyGyro = Instance.new("BodyGyro")
+	bodyGyro.CFrame = root.CFrame
+	bodyGyro.MaxTorque = Vector3.new(1,1,1) * 100000
+	bodyGyro.Parent = root
+	
+	game:GetService("RunService").RenderStepped:Connect(function()
+		if flying then
+			local cam = workspace.CurrentCamera
+			bodyVelocity.Velocity = cam.CFrame.LookVector * flySpeed
+			bodyGyro.CFrame = cam.CFrame
+		end
+	end)
+end
+
+local function stopFly()
+	flying = false
+	if bodyVelocity then bodyVelocity:Destroy() end
+	if bodyGyro then bodyGyro:Destroy() end
+end
+
+-- EXAMPLE BUTTON HOOKS
+script.Parent.FlyButton.MouseButton1Click:Connect(function()
+	if flying then
+		stopFly()
+	else
+		startFly()
+	end
+end)
+
+script.Parent.SpeedButton.MouseButton1Click:Connect(function()
+	humanoid.WalkSpeed = 100
+end)
+
+script.Parent.JumpButton.MouseButton1Click:Connect(function()
+	humanoid.JumpPower = jumpPower
+end)
